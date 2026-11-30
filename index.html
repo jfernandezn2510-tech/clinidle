@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CliniDle · Aprender mientras juego · DSM-5-TR</title>
   <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZQPXTFCMHX></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZQPXTFCMHX"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
@@ -18,7 +18,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Intensidad 1: Pizarra Azul Profunda (Deep Slate) */
       --bg-canvas: #11192a;
       --border-subtle: rgba(148, 163, 184, 0.20);
       --glass-bg: linear-gradient(180deg, rgba(26, 37, 60, 0.92) 0%, rgba(18, 27, 46, 0.96) 100%);
@@ -32,7 +31,6 @@
       --shadow-panel: 0 14px 34px -14px rgba(4, 9, 20, 0.68);
     }
 
-    /* Modo Consulta Diurno (Luminoso) */
     body.light-theme {
       --bg-canvas: #eef3f8;
       --border-subtle: rgba(100, 116, 139, 0.24);
@@ -91,7 +89,6 @@
     .theme-muted { color: var(--text-muted); }
     .theme-dim { color: var(--text-dim); }
 
-    /* Botones de especialidad */
     .area-btn {
       background: var(--surface-card);
       border: 1px solid var(--border-subtle);
@@ -131,7 +128,6 @@
       background: linear-gradient(145deg, rgba(168, 85, 247, 0.22), var(--surface-card)) !important;
     }
 
-    /* Pestañas horizontales en celular y verticales laterales en escritorio */
     .folder-tab-side {
       writing-mode: horizontal-tb;
       transition: all 0.2s ease;
@@ -153,7 +149,6 @@
       animation: avatarBreath 3.4s ease-in-out infinite;
     }
 
-    /* Animación sobria de indicadores flotantes */
     @keyframes floatImpact {
       0% { opacity: 0; transform: translateY(6px) scale(0.96); }
       18% { opacity: 1; transform: translateY(0px) scale(1); }
@@ -165,7 +160,6 @@
       animation: floatImpact 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* Animación suave de entrada en mensajes y etiquetas */
     @keyframes subtleSlideIn {
       from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
@@ -175,7 +169,6 @@
       animation: subtleSlideIn 0.24s ease-out forwards;
     }
 
-    /* Puntos de "Paciente escribiendo..." */
     @keyframes typingDot {
       0%, 60%, 100% { opacity: 0.28; transform: translateY(0); }
       30% { opacity: 1; transform: translateY(-2px); }
@@ -222,7 +215,7 @@
         </div>
       </div>
 
-      <!-- Pestañas de especialidad: cuadrícula 2x2 en celular, fila en escritorio -->
+      <!-- Pestañas de especialidad -->
       <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
         <button data-area="clinica" type="button" class="area-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between sm:justify-start gap-2">
           <span class="flex items-center gap-2">
@@ -317,7 +310,7 @@
         </div>
       </div>
 
-      <!-- Widgets de Sesión y Racha adaptables -->
+      <!-- Widgets de Sesión y Racha -->
       <div class="flex items-center gap-2.5 w-full lg:w-auto shrink-0">
         <div id="timerBox" class="relative px-3.5 py-2 rounded-xl bg-gradient-to-b from-emerald-950/35 to-slate-950/95 border border-emerald-500/35 flex items-center gap-2.5 flex-1 sm:flex-initial sm:min-w-[175px]">
           <span class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
@@ -354,7 +347,7 @@
       </div>
     </section>
 
-    <!-- Zona principal: apilada en celular, 3 columnas en escritorio -->
+    <!-- Zona principal -->
     <main class="relative z-30 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start pb-2">
       <!-- Columna 1: Nivel de complejidad, Expediente, Avatar y Rapport -->
       <div class="lg:col-span-3 glass-panel rounded-2xl p-3.5 sm:p-4 space-y-3">
@@ -467,7 +460,7 @@
         </div>
       </div>
 
-      <!-- Columna 3 (Derecha): Pestañas superiores en celular, laterales en escritorio -->
+      <!-- Columna 3 (Derecha): Pestañas horizontales en celular, verticales en escritorio -->
       <div class="lg:col-span-4 flex flex-col-reverse lg:flex-row items-stretch">
         <div class="glass-panel rounded-2xl rounded-t-none lg:rounded-t-2xl lg:rounded-tr-none p-3.5 sm:p-4 space-y-3 flex-1 min-w-0">
           <div class="flex items-center justify-between gap-2 border-b border-slate-700/40 pb-2.5">
@@ -501,9 +494,14 @@
             <div id="resultSub" class="text-xs theme-muted"></div>
           </div>
         </div>
-        <button id="nextCaseBtn" type="button" class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-600/70 transition shrink-0">
-          Siguiente caso →
-        </button>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto shrink-0">
+          <button id="shareResultBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 text-xs font-bold text-emerald-300 border border-emerald-500/40 transition flex items-center justify-center gap-1.5">
+            <span>Compartir resultado</span>
+          </button>
+          <button id="nextCaseBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-600/70 transition">
+            Siguiente caso →
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
@@ -609,5 +607,49 @@
   <script src="infanto.js"></script>
   <script src="neuro.js"></script>
   <script src="app.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const shareBtn = document.getElementById("shareResultBtn");
+      if (!shareBtn) return;
+
+      shareBtn.addEventListener("click", async () => {
+        const mod = document.getElementById("moduleTitle")?.textContent.replace("Módulo:", "").trim() || "Clínica";
+        const casoId = document.getElementById("caseIdBadge")?.textContent.trim() || "Caso";
+        const resTitle = document.getElementById("resultTitle")?.textContent.toLowerCase() || "";
+        const acerto = resTitle.includes("correct") || resTitle.includes("acert") || resTitle.includes("excelente");
+        const rapport = document.getElementById("rapportPercent")?.textContent.trim() || "75%";
+        const tiempo = document.getElementById("timerDisplay")?.textContent.trim() || "0";
+        const racha = document.getElementById("streakCount")?.textContent.trim() || "0";
+
+        const textoCompartir = [
+          `🧠 CliniDle · ${mod} (${casoId})`,
+          `Diagnóstico: ${acerto ? "✅ Logrado" : "❌ En revisión"} | 🤝 Rapport: ${rapport}`,
+          `⏱️ Tiempo restante: ${tiempo} min | 🔥 Racha: ${racha}`,
+          `¿Puedes resolver este caso clínico? 👉 https://clinidle.vercel.app`
+        ].join("\n");
+
+        if (typeof gtag === "function") {
+          gtag("event", "share_result", { module: mod, case_id: casoId, success: acerto });
+        }
+
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: "CliniDle", text: textoCompartir });
+            return;
+          } catch (_) {}
+        }
+
+        try {
+          await navigator.clipboard.writeText(textoCompartir);
+          const original = shareBtn.innerHTML;
+          shareBtn.innerHTML = "<span>✓ Copiado para compartir</span>";
+          setTimeout(() => { shareBtn.innerHTML = original; }, 2200);
+        } catch (_) {
+          alert(textoCompartir);
+        }
+      });
+    });
+  </script>
 </body>
 </html>
