@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CliniDle · Aprender mientras juego · DSM-5-TR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Intensidad 1: Pizarra Azul Profunda (Deep Slate) */
+      --bg-canvas: #11192a;
+      --border-subtle: rgba(148, 163, 184, 0.20);
+      --glass-bg: linear-gradient(180deg, rgba(26, 37, 60, 0.92) 0%, rgba(18, 27, 46, 0.96) 100%);
+      --surface-inner: rgba(13, 20, 36, 0.78);
+      --surface-card: rgba(21, 31, 52, 0.88);
+      --text-main: #e2e8f0;
+      --text-strong: #ffffff;
+      --text-muted: #cbd5e1;
+      --text-dim: #94a3b8;
+      --input-bg: rgba(13, 20, 36, 0.92);
+      --shadow-panel: 0 14px 34px -14px rgba(4, 9, 20, 0.68);
+    }
+
+    /* Modo Consulta Diurno (Luminoso) */
+    body.light-theme {
+      --bg-canvas: #eef3f8;
+      --border-subtle: rgba(100, 116, 139, 0.24);
+      --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 249, 252, 0.98) 100%);
+      --surface-inner: rgba(241, 245, 249, 0.92);
+      --surface-card: rgba(255, 255, 255, 0.95);
+      --text-main: #1e293b;
+      --text-strong: #0f172a;
+      --text-muted: #334155;
+      --text-dim: #64748b;
+      --input-bg: #ffffff;
+      --shadow-panel: 0 10px 26px -12px rgba(15, 23, 42, 0.12);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(56, 114, 214, 0.16) 0%, transparent 52%),
+        radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.08) 0%, transparent 45%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      color: var(--text-main);
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body.light-theme {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.09) 0%, transparent 50%),
+        linear-gradient(rgba(100, 116, 139, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(100, 116, 139, 0.03) 1px, transparent 1px);
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-panel), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .inner-box {
+      background: var(--surface-inner);
+      border: 1px solid var(--border-subtle);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .theme-strong { color: var(--text-strong); }
+    .theme-muted { color: var(--text-muted); }
+    .theme-dim { color: var(--text-dim); }
+
+    /* Botones de especialidad */
+    .area-btn {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .area-btn:hover {
+      border-color: rgba(148, 163, 184, 0.45);
+      color: var(--text-strong);
+      transform: translateY(-1px);
+    }
+
+    .area-pill-active {
+      border-color: rgba(255, 255, 255, 0.35) !important;
+      color: var(--text-strong) !important;
+      box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.35);
+    }
+
+    .area-btn[data-area="clinica"].area-pill-active {
+      border-color: rgba(59, 130, 246, 0.65) !important;
+      background: linear-gradient(145deg, rgba(59, 130, 246, 0.20), var(--surface-card)) !important;
+    }
+
+    .area-btn[data-area="juridica"].area-pill-active {
+      border-color: rgba(249, 115, 22, 0.65) !important;
+      background: linear-gradient(145deg, rgba(249, 115, 22, 0.20), var(--surface-card)) !important;
+    }
+
+    .area-btn[data-area="infanto"].area-pill-active {
+      border-color: rgba(16, 185, 129, 0.65) !important;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.20), var(--surface-card)) !important;
+    }
+
+    .area-btn[data-area="neuro"].area-pill-active {
+      border-color: rgba(192, 132, 252, 0.65) !important;
+      background: linear-gradient(145deg, rgba(168, 85, 247, 0.22), var(--surface-card)) !important;
+    }
+
+    .folder-tab-side {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      transition: all 0.2s ease;
+    }
+
+    @keyframes avatarBreath {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+
+    .avatar-breath {
+      animation: avatarBreath 3.4s ease-in-out infinite;
+    }
+
+    /* Animación sobria de indicadores flotantes */
+    @keyframes floatImpact {
+      0% { opacity: 0; transform: translateY(6px) scale(0.96); }
+      18% { opacity: 1; transform: translateY(0px) scale(1); }
+      80% { opacity: 1; transform: translateY(-6px) scale(1); }
+      100% { opacity: 0; transform: translateY(-12px) scale(0.98); }
+    }
+
+    .impact-badge {
+      animation: floatImpact 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Animación suave de entrada en mensajes y etiquetas */
+    @keyframes subtleSlideIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-enter {
+      animation: subtleSlideIn 0.24s ease-out forwards;
+    }
+
+    /* Puntos de "Paciente escribiendo..." */
+    @keyframes typingDot {
+      0%, 60%, 100% { opacity: 0.28; transform: translateY(0); }
+      30% { opacity: 1; transform: translateY(-2px); }
+    }
+
+    .typing-dot {
+      animation: typingDot 1.1s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.36s; }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-500/30 selection:text-blue-200">
+  <div class="max-w-[1440px] mx-auto px-4 pt-5 pb-20 space-y-5">
+    <!-- Encabezado superior -->
+    <header class="relative z-20 glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-slate-800 to-slate-950 border border-blue-400/40 flex items-center justify-center font-serif text-xl font-bold text-blue-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+          Ψ
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-lg font-black tracking-tight theme-strong leading-none">CliniDle</h1>
+            <span class="px-2.5 py-0.5 rounded-full bg-blue-500/15 border border-blue-400/35 text-[11px] font-medium text-blue-400">
+              Aprender mientras juego
+            </span>
+          </div>
+          <p class="text-[11.5px] theme-dim mt-1">Simulador Diagnóstico · DSM-5-TR</p>
+        </div>
+      </div>
+
+      <!-- Pestañas de especialidad con iconos clínicos -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button data-area="clinica" type="button" class="area-btn px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2">
+          <svg class="w-4 h-4 text-blue-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <path d="M12 11v6M9 14h6"/>
+          </svg>
+          <span>Clínica</span>
+          <span id="count-clinica" class="text-[11px] font-mono theme-dim">0/0</span>
+        </button>
+
+        <button data-area="juridica" type="button" class="area-btn px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2">
+          <svg class="w-4 h-4 text-orange-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m14 13-7.5 7.5c-.83.83-2.17.83-3 0a2.12 2.12 0 0 1 0-3L11 10"/>
+            <path d="m16 16 6-6"/>
+            <path d="m8 8 6-6"/>
+            <path d="m9 7 8 8"/>
+            <path d="m21 11-8-8"/>
+          </svg>
+          <span>Jurídica</span>
+          <span id="count-juridica" class="text-[11px] font-mono theme-dim">0/0</span>
+        </button>
+
+        <button data-area="infanto" type="button" class="area-btn px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2">
+          <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>Infanto-Juv.</span>
+          <span id="count-infanto" class="text-[11px] font-mono theme-dim">0/0</span>
+        </button>
+
+        <button data-area="neuro" type="button" class="area-btn px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2">
+          <svg class="w-4 h-4 text-purple-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/>
+            <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/>
+            <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/>
+          </svg>
+          <span>Neuropsic.</span>
+          <span id="count-neuro" class="text-[11px] font-mono theme-dim">0/0</span>
+        </button>
+      </div>
+
+      <!-- Selector de ambiente, ayuda y credencial -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button id="themeToggleBtn" type="button" class="inner-box w-9 h-9 rounded-xl flex items-center justify-center text-base hover:border-blue-400/50 transition" title="Cambiar modo de iluminación (Nocturno / Diurno)">
+          🌙
+        </button>
+
+        <button id="openTutorialBtn" type="button" class="inner-box px-3.5 py-2 rounded-xl text-xs font-semibold theme-muted hover:border-blue-400/50 transition flex items-center gap-2">
+          <span class="text-sky-400 font-extrabold">?</span><span>Cómo jugar</span>
+        </button>
+
+        <button id="openProfileBtn" type="button" class="inner-box px-3 py-1.5 rounded-xl hover:border-slate-500/60 flex items-center gap-2.5 transition">
+          <span id="headerUserBadge" class="w-8 h-8 rounded-full border border-rose-400/50 bg-rose-500/10 text-rose-300 flex items-center justify-center text-sm font-bold shrink-0">Ψ</span>
+          <span class="text-left leading-tight">
+            <span id="userDisplayName" class="block text-xs font-bold theme-strong">Jorge Fernández</span>
+            <span id="userDisplayRole" class="block text-[10.5px] font-medium text-blue-400">Psicólogo/a Clínico/a</span>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Banner del módulo activo + Sesión y Racha -->
+    <section id="moduleBanner" class="relative z-10 glass-panel rounded-2xl px-4 py-3.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-4 border-l-4 border-l-blue-500 transition-colors duration-300">
+      <div class="flex items-start gap-3.5 min-w-0">
+        <div id="moduleIconBox" class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-500/35 text-blue-400 flex items-center justify-center shrink-0 mt-0.5 shadow-inner transition-colors duration-300">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <path d="M12 11v6M9 14h6"/>
+          </svg>
+        </div>
+        <div class="space-y-1 min-w-0">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="inner-box px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider theme-muted">
+              Módulo activo
+            </span>
+            <h2 id="moduleTitle" class="text-base font-extrabold text-blue-400 tracking-tight">Módulo: Psicología Clínica y Salud Mental</h2>
+          </div>
+          <p id="moduleDescription" class="text-xs theme-muted leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Widgets de Sesión y Racha -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div id="timerBox" class="relative px-4 py-2 rounded-xl bg-gradient-to-b from-emerald-950/35 to-slate-950/95 border border-emerald-500/35 flex items-center gap-3 min-w-[175px]">
+          <span class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8"/>
+              <path d="M12 9v4l2 2"/>
+              <path d="M5 3 2 6"/>
+              <path d="m22 6-3-3"/>
+              <path d="M10 2h4"/>
+            </svg>
+          </span>
+          <div class="flex-1">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Sesión</div>
+            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden mt-1 border border-emerald-500/20">
+              <div id="timerBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+          <div id="timerTextWrap" class="text-sm font-mono font-black text-emerald-400 whitespace-nowrap">
+            <span id="timerDisplay">45</span> min
+          </div>
+        </div>
+
+        <div class="px-3.5 py-2 rounded-xl bg-gradient-to-b from-amber-950/35 to-slate-950/95 border border-amber-500/35 text-center min-w-[88px]">
+          <div class="text-[9.5px] uppercase tracking-wider font-bold text-amber-400 flex items-center justify-center gap-1">
+            <svg class="w-3 h-3 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2c.5 3.5-1.5 5.5-1.5 5.5s2.5-.5 4-3c2 3 3.5 6 3.5 9.5a6 6 0 0 1-12 0c0-3.5 2.5-7 6-12Z"/>
+            </svg>
+            <span>Racha</span>
+          </div>
+          <div class="text-sm font-mono font-black text-amber-300 leading-tight mt-0.5">
+            <span id="streakCount">0</span> <span class="text-[10px] font-semibold text-amber-400/80">casos</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Zona principal de 3 columnas dinámicas -->
+    <main class="relative z-30 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pb-2">
+      <!-- Columna 1: Nivel de complejidad, Expediente, Avatar y Rapport -->
+      <div class="lg:col-span-3 glass-panel rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider theme-muted">Nivel de complejidad</span>
+          <span id="difficultyBadge" class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">basico</span>
+        </div>
+
+        <div class="inner-box grid grid-cols-3 gap-1.5 p-1 rounded-xl text-xs font-semibold">
+          <button data-diff="basico" type="button" class="diff-btn py-1.5 rounded-lg">Básico</button>
+          <button data-diff="intermedio" type="button" class="diff-btn py-1.5 rounded-lg">Intermedio</button>
+          <button data-diff="avanzado" type="button" class="diff-btn py-1.5 rounded-lg">Difícil</button>
+        </div>
+
+        <div>
+          <label for="caseSelector" class="block text-[11px] font-bold uppercase tracking-wider theme-muted mb-1">Seleccionar expediente</label>
+          <select id="caseSelector" class="w-full rounded-xl border border-slate-700/60 px-3 py-2 text-xs focus:outline-none focus:border-blue-400" style="background-color: var(--input-bg); color: var(--text-main);"></select>
+        </div>
+
+        <div class="relative flex items-start gap-3 pt-1">
+          <div id="avatarAnchor" class="relative shrink-0">
+            <div id="avatarRing" class="avatar-breath relative w-20 h-20 rounded-2xl bg-gradient-to-b from-slate-800 to-slate-950 border-2 border-emerald-500/60 flex items-center justify-center overflow-hidden">
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <defs>
+                  <linearGradient id="avatarGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop id="avatarBgStop1" offset="0%" stop-color="#10b981" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#0f172a" stop-opacity="0.9" />
+                  </linearGradient>
+                </defs>
+                <rect width="100" height="100" fill="url(#avatarGrad)" />
+                <path id="avatarHairBack" d="M31,38 C31,21 69,21 69,38 L68,48 L32,48 Z" fill="#334155" />
+                <ellipse cx="50" cy="45" rx="16" ry="18" fill="#fed7aa" />
+                <path id="avatarHairFront" d="M32,35 C32,21 68,21 68,35 C62,28 38,28 32,35 Z" fill="#475569" />
+                <path id="avatarBrowLeft" d="M38,37 Q42,35 46,37" stroke="#334155" stroke-width="2" fill="none" stroke-linecap="round" />
+                <path id="avatarBrowRight" d="M54,37 Q58,35 62,37" stroke="#334155" stroke-width="2" fill="none" stroke-linecap="round" />
+                <circle cx="42" cy="43" r="2" fill="#1e293b" />
+                <circle cx="58" cy="43" r="2" fill="#1e293b" />
+                <path id="avatarMouth" d="M44,54 Q50,57 56,54" stroke="#9a3412" stroke-width="2" fill="none" stroke-linecap="round" />
+                <path d="M24,84 C26,68 74,68 76,84 Z" fill="#1e293b" />
+              </svg>
+              <span id="avatarMoodTag" class="absolute bottom-1 px-1.5 py-0.2 rounded bg-slate-950/85 text-[9px] font-bold uppercase tracking-wider text-emerald-300 border border-emerald-500/40">Abierto</span>
+            </div>
+          </div>
+
+          <div class="min-w-0 flex-1 space-y-1">
+            <span id="caseIdBadge" class="inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 border border-slate-700">Caso 01</span>
+            <p id="caseDemographics" class="text-[11px] theme-dim leading-snug"></p>
+            <h3 id="caseTitle" class="text-sm font-extrabold theme-strong leading-snug"></h3>
+            <p id="nonVerbalHint" class="text-[10px] text-emerald-400/90 mt-1 font-medium"></p>
+          </div>
+        </div>
+
+        <div id="rapportSection" class="relative space-y-1.5 pt-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold theme-muted">🤝 Alianza Terapéutica (Rapport)</span>
+            <span id="rapportPercent" class="font-mono font-bold text-emerald-400">75%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800/80 rounded-full overflow-hidden">
+            <div id="rapportBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 75%"></div>
+          </div>
+          <p id="rapportFeedback" class="text-[11px] theme-dim leading-snug"></p>
+        </div>
+
+        <div class="inner-box rounded-xl p-3 space-y-1.5">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider theme-muted">Motivo de consulta / Referencia</div>
+          <p id="chiefComplaint" class="text-xs italic theme-strong leading-relaxed"></p>
+        </div>
+
+        <div class="inner-box rounded-xl p-3 space-y-1.5">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider theme-muted">Observación conductual</div>
+          <p id="observationText" class="text-[11px] theme-dim leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Columna 2 (Centro): Entrevista clínica en curso + Formulación diagnóstica -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="glass-panel rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-700/40 pb-2.5">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+              <span>Entrevista clínica en curso</span>
+            </span>
+            <span id="askedCounter" class="text-[11px] font-mono theme-dim">0/12 indagaciones</span>
+          </div>
+
+          <div id="logContainer" class="inner-box h-[390px] overflow-y-auto rounded-xl p-3.5 space-y-2.5 text-xs"></div>
+
+          <div class="space-y-1.5 pt-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">🔑 Hallazgos clave recolectados</span>
+              <span class="text-[10px] theme-dim">Clic para priorizar o descartar</span>
+            </div>
+            <div id="evidenceTags" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 space-y-2.5 relative z-40">
+          <label for="diagnosisInput" class="block text-xs font-extrabold uppercase tracking-wider theme-muted">
+            Formulación diagnóstica (DSM-5-TR)
+          </label>
+          <div class="flex gap-2">
+            <div class="relative flex-1">
+              <input id="diagnosisInput" type="text" autocomplete="off" placeholder="Escribe el trastorno (ej. Trastorno depresivo mayor)..." class="w-full rounded-xl border border-slate-700/60 px-3.5 py-2.5 text-xs placeholder-slate-500 focus:outline-none focus:border-blue-400" style="background-color: var(--input-bg); color: var(--text-strong);" />
+              <div id="autocompleteList" class="hidden absolute left-0 right-0 mt-1.5 rounded-xl bg-slate-950 border border-slate-600 shadow-[0_20px_50px_rgba(0,0,0,0.95)] z-50 max-h-64 overflow-y-auto text-[13px] divide-y divide-slate-800/80"></div>
+            </div>
+            <button id="submitBtn" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold transition shadow-md shrink-0">
+              Diagnosticar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna 3 (Derecha): Preguntas con pestañas laterales limpias -->
+      <div class="lg:col-span-4 flex items-stretch">
+        <div class="glass-panel rounded-2xl rounded-tr-none p-4 space-y-3 flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-700/40 pb-2.5">
+            <div>
+              <h2 id="currentCatTitle" class="text-sm font-extrabold uppercase tracking-wider text-blue-400">Anamnesis</h2>
+              <p class="text-xs theme-dim mt-0.5">Cada pregunta consume 5 min de sesión</p>
+            </div>
+            <span class="inner-box px-2.5 py-1 rounded-md text-[11px] font-mono theme-dim">
+              expediente
+            </span>
+          </div>
+          <div id="questionsList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="flex flex-col justify-between gap-1.5 py-2 shrink-0">
+          <button data-cat="anamnesis" data-label="Anamnesis" type="button" class="cat-btn folder-tab-side flex-1 min-h-[76px] flex items-center justify-center px-2.5 py-2 rounded-r-xl bg-blue-600 text-white text-xs font-extrabold tracking-wide border border-l-0 border-white/35 shadow-md">Anamnesis</button>
+          <button data-cat="sintomas" data-label="Síntomas" type="button" class="cat-btn folder-tab-side flex-1 min-h-[76px] flex items-center justify-center px-2.5 py-2 rounded-r-xl bg-slate-900/95 text-slate-200 hover:text-white text-xs font-bold tracking-wide border border-l-0 border-slate-700/80">Síntomas</button>
+          <button data-cat="mental" data-label="Examen mental" type="button" class="cat-btn folder-tab-side flex-1 min-h-[76px] flex items-center justify-center px-2.5 py-2 rounded-r-xl bg-slate-900/95 text-slate-200 hover:text-white text-xs font-bold tracking-wide border border-l-0 border-slate-700/80">Ex. Mental</button>
+          <button data-cat="medico" data-label="Descarte médico" type="button" class="cat-btn folder-tab-side flex-1 min-h-[76px] flex items-center justify-center px-2.5 py-2 rounded-r-xl bg-slate-900/95 text-slate-200 hover:text-white text-xs font-bold tracking-wide border border-l-0 border-slate-700/80">Descarte Méd.</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Panel de resultado y rúbrica de cierre a ancho completo -->
+    <section id="resultPanel" class="hidden relative z-10 glass-panel rounded-2xl p-4 space-y-3">
+      <div id="resultBanner" class="rounded-xl p-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span id="resultEmoji" class="text-xl">📋</span>
+          <div>
+            <div id="resultTitle" class="text-sm font-extrabold theme-strong"></div>
+            <div id="resultSub" class="text-xs theme-muted"></div>
+          </div>
+        </div>
+        <button id="nextCaseBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-600/70 transition shrink-0">
+          Siguiente caso →
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
+        <div class="inner-box rounded-xl p-3.5 space-y-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider theme-dim">Diagnóstico y criterio DSM-5-TR</div>
+          <div id="correctAnswerText" class="text-sm font-extrabold text-emerald-400"></div>
+          <p id="explanationText" class="text-xs theme-muted leading-relaxed"></p>
+        </div>
+
+        <div class="inner-box rounded-xl p-3.5 space-y-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Diagnóstico diferencial</div>
+          <ul id="differentialsList" class="space-y-1.5 text-xs theme-muted leading-relaxed"></ul>
+        </div>
+      </div>
+
+      <div id="closingRubricSlot" class="inner-box rounded-xl p-3.5 space-y-2.5"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="relative z-0 glass-panel rounded-2xl px-5 py-4 mt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs theme-dim">
+      <div class="flex items-center gap-2">
+        <span class="font-bold theme-muted">CliniDle</span>
+        <span>·</span>
+        <span>Aprender mientras juego · Simulador Clínico DSM-5-TR</span>
+      </div>
+      <div class="text-[11px] theme-dim">
+        Lic. Jorge Fernández Navarrete · C.Ps.P. N° 57289 · Todos los derechos reservados
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal de credencial -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold theme-strong">Credencial del evaluador</h3>
+        <button id="closeProfileBtn" type="button" class="text-xs theme-dim hover:text-white">✕</button>
+      </div>
+
+      <div class="inner-box flex items-center gap-3 p-3 rounded-xl">
+        <div id="previewBadgeCircle" class="w-11 h-11 rounded-xl border-2 flex items-center justify-center text-xl font-bold shrink-0">Ψ</div>
+        <div class="min-w-0">
+          <div id="previewNameText" class="text-sm font-bold theme-strong truncate">Jorge Fernández</div>
+          <div id="previewRoleText" class="text-[11px] truncate mt-0.5 text-blue-400">Psicólogo/a Clínico/a</div>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="profileNameInput" class="block text-[11px] font-semibold theme-muted">Nombre o alias</label>
+        <input id="profileNameInput" type="text" placeholder="Ej. Lic. Jorge Fernández" class="w-full rounded-xl border border-slate-700/60 px-3 py-2 text-xs focus:outline-none focus:border-blue-400" style="background-color: var(--input-bg); color: var(--text-strong);" />
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="profileRoleSelect" class="block text-[11px] font-semibold theme-muted">Rol o formación</label>
+        <select id="profileRoleSelect" class="w-full rounded-xl border border-slate-700/60 px-3 py-2 text-xs focus:outline-none focus:border-blue-400" style="background-color: var(--input-bg); color: var(--text-strong);">
+          <option value="Estudiante de Psicología">Estudiante de Psicología</option>
+          <option value="Interno/a de Psicología">Interno/a de Psicología</option>
+          <option value="Psicólogo/a Clínico/a">Psicólogo/a Clínico/a</option>
+          <option value="Psicólogo/a Jurídico/a Forense">Psicólogo/a Jurídico/a Forense</option>
+          <option value="Neuropsicólogo/a en formación">Neuropsicólogo/a en formación</option>
+        </select>
+      </div>
+
+      <div class="space-y-1.5">
+        <span class="block text-[11px] font-semibold theme-muted">Emblema</span>
+        <div id="badgeGrid" class="grid grid-cols-6 gap-2"></div>
+      </div>
+
+      <div class="space-y-1.5">
+        <span class="block text-[11px] font-semibold theme-muted">Color de acento</span>
+        <div id="colorGrid" class="flex items-center gap-3"></div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="saveProfileBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition">
+          Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de tutorial -->
+  <div id="tutorialModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider theme-dim">Cómo jugar</span>
+        <button id="closeTutorialBtn" type="button" class="text-xs theme-dim hover:text-white">✕</button>
+      </div>
+      <div id="tutorialStepContent" class="space-y-2.5"></div>
+      <div class="flex items-center justify-between pt-2">
+        <div id="tutorialDots" class="flex items-center gap-1.5"></div>
+        <div class="flex items-center gap-2">
+          <button id="prevTutBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">← Anterior</button>
+          <button id="nextTutBtn" type="button" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/clinica.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
